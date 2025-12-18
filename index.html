@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Todo App</title>
+</head>
+<body>
+<h1>Список задач</h1>
+
+<input id="title" placeholder="Название">
+<input id="description" placeholder="Описание">
+<button onclick="createTask()">Добавить</button>
+
+<ul id="tasks"></ul>
+
+<script>
+const API = "http://127.0.0.1:8000";
+
+async function loadTasks() {
+    const res = await fetch(`${API}/tasks`);
+    const tasks = await res.json();
+
+    const list = document.getElementById("tasks");
+    list.innerHTML = "";
+
+    tasks.forEach(task => {
+        const li = document.createElement("li");
+        li.innerHTML = `
+            <input type="checkbox" ${task.completed ? "checked" : ""} onchange="toggleTask(${task.id})">
+            <strong>${task.title}</strong>
+            <button onclick="deleteTask(${task.id})">❌</button>
+        `;
+        list.appendChild(li);
+    });
+}
+
+async function createTask() {
+    const title = document.getElementById("title").value;
+    const description = document.getElementById("description").value;
+
+    await fetch(`${API}/tasks`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({title, description})
+    });
+
+    loadTasks();
+}
+
+async function toggleTask(id) {
+    await fetch(`${API}/tasks/${id}`, {method: "PATCH"});
+    loadTasks();
+}
+
+async function deleteTask(id) {
+    await fetch(`${API}/tasks/${id}`, {method: "DELETE"});
+    loadTasks();
+}
+
+loadTasks();
+</script>
+</body>
+</html>
