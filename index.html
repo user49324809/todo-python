@@ -19,7 +19,6 @@ const API = "http://127.0.0.1:8000";
 async function loadTasks() {
     const res = await fetch(`${API}/tasks`);
     const tasks = await res.json();
-
     const list = document.getElementById("tasks");
     list.innerHTML = "";
 
@@ -28,6 +27,9 @@ async function loadTasks() {
         li.innerHTML = `
             <input type="checkbox" ${task.completed ? "checked" : ""} onchange="toggleTask(${task.id})">
             <strong>${task.title}</strong>
+            <span> - ${task.description || ""}</span>
+            <span> | Статус: ${task.completed ? "Выполнена" : "Не выполнена"}</span>
+            <span> | Дата: ${new Date(task.created_at).toLocaleString()}</span>
             <button onclick="deleteTask(${task.id})">❌</button>
         `;
         list.appendChild(li);
